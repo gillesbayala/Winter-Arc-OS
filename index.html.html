@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WINTER ARC OS — Gilles BAYALA</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#09090B',
+            surface: '#111114',
+            surfaceHover: '#18181B',
+            border: '#27272A',
+            muted: '#A1A1AA',
+            pAcademic: '#6366F1',
+            pCareer: '#10B981',
+            pCampus: '#F59E0B',
+            pHealth: '#06B6D4',
+            pCulture: '#A855F7',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom Scrollbar minimaliste */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090B; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+
+    .card {
+      background-color: #111114;
+      border: 1px solid #27272A;
+      border-radius: 10px;
+    }
+    .nav-item.active {
+      background-color: #18181B;
+      color: #FFFFFF;
+      border-color: #27272A;
+    }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) opacity(0.6);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden selection:bg-indigo-500/30">
+
+  <!-- Mobile Topbar -->
+  <header class="md:hidden flex items-center justify-between px-4 py-3 bg-surface border-b border-border sticky top-0 z-40">
+    <div class="flex items-center gap-2.5">
+      <div class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_8px_#6366F1]"></div>
+      <span class="font-mono font-semibold text-sm tracking-tight">WINTER ARC OS</span>
+    </div>
+    <button id="mobileMenuBtn" class="p-2 rounded-lg border border-border text-zinc-400 hover:text-white">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0C0C0E] border-r border-border flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-border flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_#6366F1]"></div>
+            <h1 class="font-mono font-semibold text-sm tracking-wider text-white">WINTER ARC OS</h1>
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-1 font-mono">Gilles BAYALA • FISE CI1</p>
+        </div>
+        <button id="closeSidebarBtn" class="md:hidden text-zinc-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 space-y-1">
+        <button data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceHover border border-transparent transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Command Center</span>
+        </button>
+        <button data-tab="checkin" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceHover border border-transparent transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Check-in Quotidien</span>
+        </button>
+        <button data-tab="tasks" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceHover border border-transparent transition">
+          <i data-lucide="list-todo" class="w-4 h-4"></i>
+          <span>Tâches & Roadmap</span>
+        </button>
+        <button data-tab="pipeline" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceHover border border-transparent transition">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Stage & Code Stych</span>
+        </button>
+        <button data-tab="schedule" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceHover border border-transparent transition">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+          <span>Emploi du Temps</span>
+        </button>
+        <button data-tab="copilot" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceHover border border-transparent transition">
+          <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
+          <span>Copilote IA</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Local Storage Controls -->
+    <div class="p-4 border-t border-border space-y-2">
+      <div class="text-[11px] font-mono text-zinc-500 uppercase tracking-wider mb-2">Données Locales</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="exportJsonBtn" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface border border-border text-xs text-zinc-300 hover:bg-surfaceHover transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
+        </button>
+        <label class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface border border-border text-xs text-zinc-300 hover:bg-surfaceHover transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import
+          <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+        </label>
+      </div>
+      <button id="resetDataBtn" class="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-900/40 bg-red-950/20 text-xs text-red-400 hover:bg-red-950/40 transition">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Réinitialiser V1
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 min-w-0 p-4 md:p-8 max-w-7xl mx-auto w-full">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: COMMAND CENTER (DASHBOARD ANALYTIQUE)                       -->
+    <!-- =================================================================== -->
+    <section id="view-dashboard" class="tab-view active space-y-6">
+      <!-- Header & Countdown -->
+      <div class="card p-5 md:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span id="phaseBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                Phase Active
+              </span>
+              <span class="text-xs font-mono text-zinc-500">06 DÉC 2026 → 01 AVR 2027</span>
+            </div>
+            <h2 class="text-xl md:text-2xl font-semibold text-white mt-2">Command Center</h2>
+          </div>
+          <div class="text-left md:text-right">
+            <div class="font-mono text-2xl md:text-3xl font-semibold text-white">
+              <span id="arcDayCounter">Jour 1</span> <span class="text-zinc-500 text-lg">/ 116</span>
+            </div>
+            <p id="arcDaysLeft" class="text-xs font-mono text-zinc-400 mt-0.5">115 jours restants</p>
+          </div>
+        </div>
+        <!-- Progress bar -->
+        <div class="mt-4">
+          <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="arcProgressBar" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 1%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Consistance -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium">
+            <span>Consistance Globale</span>
+            <i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i>
+          </div>
+          <div id="kpiConsistency" class="font-mono text-2xl font-semibold text-white mt-2">0%</div>
+          <p class="text-[11px] text-zinc-500 mt-1">Non-Negotiables validés</p>
+        </div>
+
+        <!-- KPI 2: Stage Deadline -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium">
+            <span>Deadline Stage Data/IA</span>
+            <i data-lucide="briefcase" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="kpiStageDays" class="font-mono text-2xl font-semibold text-white mt-2">J-57</div>
+          <p id="kpiStageSub" class="text-[11px] text-zinc-500 mt-1">Cible : 01/02/2027 • 0 actives</p>
+        </div>
+
+        <!-- KPI 3: Stych Code -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium">
+            <span>Moyenne Stych (5 derniers)</span>
+            <i data-lucide="car" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div id="kpiStychAvg" class="font-mono text-2xl font-semibold text-white mt-2">-- / 40</div>
+          <p class="text-[11px] text-zinc-500 mt-1">Objectif examen : ≥ 35/40</p>
+        </div>
+
+        <!-- KPI 4: Physique & Masse -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium">
+            <span>Masse & Phase Physique</span>
+            <i data-lucide="dumbbell" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <div id="kpiWeight" class="font-mono text-2xl font-semibold text-white mt-2">72.0 <span class="text-sm text-zinc-500">/ 76 kg</span></div>
+          <p id="kpiPhysPhase" class="text-[11px] text-cyan-400 mt-1">Phase 1 : Poids du corps & élastiques</p>
+        </div>
+      </div>
+
+      <!-- Planning du Jour + Deadlines Critiques -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Planning du Jour -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-indigo-400"></i>
+              Planning du Jour (<span id="todayScheduleDate" class="font-mono text-zinc-400"></span>)
+            </h3>
+            <button onclick="switchTab('schedule')" class="text-xs text-indigo-400 hover:underline">Voir semaine →</button>
+          </div>
+          <div id="todayScheduleList" class="space-y-2.5">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Prochaines Deadlines Critiques -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+              Prochaines Deadlines Critiques
+            </h3>
+            <button onclick="switchTab('tasks')" class="text-xs text-indigo-400 hover:underline">Toutes les tâches →</button>
+          </div>
+          <div id="upcomingDeadlinesList" class="space-y-2.5">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-sm font-semibold text-white mb-4">Avancement par Pilier (%)</h3>
+          <div class="h-60 relative">
+            <canvas id="pillarsChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-semibold text-white mb-4">Sommeil & Deep Work (14 derniers jours)</h3>
+          <div class="h-60 relative">
+            <canvas id="sleepDeepWorkChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-semibold text-white mb-4">Progression Codes Blancs Stych (/40)</h3>
+          <div class="h-60 relative">
+            <canvas id="stychChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-semibold text-white mb-4">Prise de Masse (72 → 76 kg) & Nutrition</h3>
+          <div class="h-60 relative">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: CHECK-IN QUOTIDIEN                                          -->
+    <!-- =================================================================== -->
+    <section id="view-checkin" class="tab-view space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-semibold text-white">Check-in Quotidien</h2>
+          <p class="text-xs text-zinc-400 mt-1">Valide tes Non-Negotiables et enregistre tes métriques du jour.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="prevDayBtn" class="p-2 rounded-lg bg-surface border border-border text-zinc-400 hover:text-white">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <input type="date" id="checkinDateInput" class="px-3 py-1.5 rounded-lg bg-surface border border-border text-sm font-mono text-white focus:outline-none focus:border-indigo-500" />
+          <button id="nextDayBtn" class="p-2 rounded-lg bg-surface border border-border text-zinc-400 hover:text-white">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Non-Negotiables -->
+        <div class="lg:col-span-2 card p-5 space-y-3">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-white">Habitudes "Non-Negotiables"</h3>
+            <span id="dailyScoreBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">0 / 6</span>
+          </div>
+          <div id="habitsList" class="space-y-2.5">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Logs Quantitatifs -->
+        <div class="card p-5 space-y-4">
+          <h3 class="text-sm font-semibold text-white">Métriques & Journal</h3>
+          
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Sommeil (heures)</label>
+            <input type="number" step="0.5" min="0" max="15" id="logSleep" placeholder="ex: 7.5" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm font-mono text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Deep Work Scientifique / Code (heures)</label>
+            <input type="number" step="0.5" min="0" max="16" id="logDeepWork" placeholder="ex: 3.0" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm font-mono text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Niveau d'Énergie / Forme (1 à 5)</label>
+            <div class="flex gap-2" id="energySelector">
+              <!-- Boutons 1 à 5 -->
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Poids ponctuel (kg — optionnel si balance dispo)</label>
+            <input type="number" step="0.1" min="50" max="110" id="logWeight" placeholder="ex: 72.4" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm font-mono text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Note du jour / Bilan du dimanche</label>
+            <textarea id="logNote" rows="3" placeholder="Réussites, blocages, ajustements..." class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm text-white focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          </div>
+
+          <button id="saveCheckinBtn" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition">
+            Enregistrer le Check-in
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: TÂCHES & ROADMAP                                            -->
+    <!-- =================================================================== -->
+    <section id="view-tasks" class="tab-view space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-semibold text-white">Tâches & Roadmap</h2>
+          <p class="text-xs text-zinc-400 mt-1">Gère tes jalons académiques, carrière, campus et projets perso.</p>
+        </div>
+        <button id="toggleAddTaskBtn" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium flex items-center gap-2 transition self-start">
+          <i data-lucide="plus" class="w-4 h-4"></i> Nouvelle tâche
+        </button>
+      </div>
+
+      <!-- Formulaire Ajout Tâche (Collapsible) -->
+      <form id="addTaskForm" class="hidden card p-5 space-y-4">
+        <h3 class="text-sm font-semibold text-white">Ajouter une tâche</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="md:col-span-2 lg:col-span-1">
+            <label class="block text-xs text-zinc-400 mb-1">Titre</label>
+            <input type="text" id="taskTitle" required placeholder="ex: Finir TD2 Arbres Binaires" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Pilier</label>
+            <select id="taskPillar" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="academic">Académique & Sciences</option>
+              <option value="career">Carrière, Tech & Permis</option>
+              <option value="campus">Engagements & Campus</option>
+              <option value="health">Physique, Basket & Santé</option>
+              <option value="culture">Culture, Hobbies & Équilibre</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Priorité</label>
+            <select id="taskPriority" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Critique">Critique</option>
+              <option value="Haute">Haute</option>
+              <option value="Normale" selected>Normale</option>
+              <option value="Basse">Basse</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Deadline</label>
+            <input type="date" id="taskDeadline" required class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm font-mono text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Durée estimée (heures)</label>
+            <input type="number" step="0.5" min="0.5" id="taskHours" value="2" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm font-mono text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Notes / Sous-étapes</label>
+            <input type="text" id="taskNotes" placeholder="Détails optionnels..." class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancelTaskBtn" class="px-3 py-1.5 rounded-lg border border-border text-xs text-zinc-400 hover:text-white">Annuler</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white">Créer la tâche</button>
+        </div>
+      </form>
+
+      <!-- Filtres -->
+      <div class="flex flex-wrap items-center gap-3">
+        <input type="text" id="taskSearch" placeholder="Rechercher une tâche..." class="px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-white focus:outline-none focus:border-indigo-500 w-full sm:w-56" />
+        <select id="filterPillar" class="px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-zinc-300 focus:outline-none">
+          <option value="all">Tous les piliers</option>
+          <option value="academic">Académique</option>
+          <option value="career">Carrière & Permis</option>
+          <option value="campus">Campus & JE</option>
+          <option value="health">Physique & Santé</option>
+          <option value="culture">Culture & Hobbies</option>
+        </select>
+        <select id="filterStatus" class="px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-zinc-300 focus:outline-none">
+          <option value="all">Tous les statuts</option>
+          <option value="todo">À faire</option>
+          <option value="inprogress">En cours</option>
+          <option value="done">Terminé</option>
+        </select>
+        <select id="filterPriority" class="px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-zinc-300 focus:outline-none">
+          <option value="all">Toutes priorités</option>
+          <option value="Critique">Critique</option>
+          <option value="Haute">Haute</option>
+          <option value="Normale">Normale</option>
+          <option value="Basse">Basse</option>
+        </select>
+      </div>
+
+      <!-- Liste des Tâches -->
+      <div id="tasksContainer" class="space-y-2.5">
+        <!-- Rempli dynamiquement -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: PIPELINE STAGE & CODE STYCH                                 -->
+    <!-- =================================================================== -->
+    <section id="view-pipeline" class="tab-view space-y-8">
+      <!-- SECTION A: PIPELINE STAGE DATA / IA -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold text-white">Pipeline Stage Data / IA</h2>
+            <p class="text-xs text-zinc-400 mt-1">Objectif : signer avant le 1er février 2027 (démarrage le 18 mai 2027).</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded-lg bg-surface border border-border text-xs font-mono">
+              Objectif hebdo : <span id="stageWeeklyProgress" class="text-emerald-400 font-semibold">0 / 10</span>
+            </div>
+            <button id="toggleAddStageBtn" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Candidature
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulaire Candidature -->
+        <form id="addStageForm" class="hidden card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input type="text" id="stageCompany" required placeholder="Entreprise / Labo" class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white" />
+          <input type="text" id="stageRole" required placeholder="Poste (ex: Data Science)" class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white" />
+          <input type="text" id="stageLocation" placeholder="Lieu (ex: Paris / Remote)" class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white" />
+          <select id="stageStatus" class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white">
+            <option value="À contacter">À contacter</option>
+            <option value="Envoyé" selected>Envoyé</option>
+            <option value="Relancé">Relancé</option>
+            <option value="Entretien">Entretien</option>
+            <option value="Offre">Offre</option>
+            <option value="Refus">Refus</option>
+          </select>
+          <button type="submit" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white">Ajouter</button>
+        </form>
+
+        <!-- Liste Kanban / Tableau Stage -->
+        <div id="stageList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Rempli dynamiquement -->
+        </div>
+      </div>
+
+      <hr class="border-border" />
+
+      <!-- SECTION B: TRACKER CODE STYCH & CONDUITE -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold text-white">Permis de Conduire & Stych</h2>
+            <p class="text-xs text-zinc-400 mt-1">Farmer les Codes Blancs (≥ 35/40) puis boucler les 20h de conduite avant le 18 mai.</p>
+          </div>
+          <div id="stychReadyBadge" class="hidden px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+            ✓ Prêt pour l'examen du Code !
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Ajout Code Blanc -->
+          <form id="addStychForm" class="card p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Enregistrer un Code Blanc</h3>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Score (sur 40)</label>
+              <input type="number" id="stychScore" min="0" max="40" required placeholder="ex: 34" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Date</label>
+              <input type="date" id="stychDate" required class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-sm font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Thème faible / Erreurs</label>
+              <input type="text" id="stychTheme" placeholder="ex: Priorités, Signalisation" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white" />
+            </div>
+            <button type="submit" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium transition">Ajouter le score</button>
+          </form>
+
+          <!-- Historique Scores Stych -->
+          <div class="card p-5">
+            <h3 class="text-sm font-semibold text-white mb-3">Derniers Codes Blancs</h3>
+            <div id="stychHistoryList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <!-- Rempli dynamiquement -->
+            </div>
+          </div>
+
+          <!-- Heures de conduite -->
+          <div class="card p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-semibold text-white mb-2">Heures de Conduite</h3>
+              <p class="text-xs text-zinc-400">Objectif minimum : 20h avant le 18 mai 2027.</p>
+              <div class="mt-4 flex items-end gap-2">
+                <span id="drivingHoursDisplay" class="font-mono text-3xl font-semibold text-white">0</span>
+                <span class="font-mono text-sm text-zinc-500 mb-1">/ 20 h</span>
+              </div>
+              <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden mt-3">
+                <div id="drivingHoursBar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="flex gap-2 mt-5">
+              <button id="decDrivingBtn" class="flex-1 py-2 rounded-lg bg-bg border border-border text-xs font-mono text-zinc-300 hover:bg-surfaceHover">- 1h</button>
+              <button id="incDrivingBtn" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-mono text-white">+ 1h</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: EMPLOI DU TEMPS & IMPORT .ICS                               -->
+    <!-- =================================================================== -->
+    <section id="view-schedule" class="tab-view space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-semibold text-white">Emploi du Temps & Capacité</h2>
+          <p class="text-xs text-zinc-400 mt-1">Pré-chargé avec ton .ics IMT Nord Europe + bloqueurs fixes (Messe, Basket, JINE/Cartel).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-2 rounded-lg bg-surface border border-border text-xs text-zinc-300 hover:bg-surfaceHover cursor-pointer flex items-center gap-1.5">
+            <i data-lucide="file-up" class="w-3.5 h-3.5 text-indigo-400"></i> Importer .ics (S2)
+            <input type="file" id="importIcsInput" accept=".ics" class="hidden" />
+          </label>
+          <button id="toggleAddEventBtn" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Créneau manuel
+          </button>
+        </div>
+      </div>
+
+      <!-- Ajout Créneau Manuel -->
+      <form id="addEventForm" class="hidden card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <input type="text" id="evTitle" required placeholder="Titre du créneau" class="lg:col-span-2 px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white" />
+        <input type="date" id="evDate" required class="px-3 py-2 rounded-lg bg-bg border border-border text-xs font-mono text-white" />
+        <input type="time" id="evStart" required value="14:00" class="px-3 py-2 rounded-lg bg-bg border border-border text-xs font-mono text-white" />
+        <input type="time" id="evEnd" required value="16:00" class="px-3 py-2 rounded-lg bg-bg border border-border text-xs font-mono text-white" />
+        <button type="submit" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white">Ajouter</button>
+      </form>
+
+      <!-- Navigation Semaine & Stats Capacité -->
+      <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <button id="prevWeekBtn" class="p-2 rounded-lg bg-bg border border-border text-zinc-400 hover:text-white">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="weekRangeLabel" class="font-mono text-sm font-medium text-white px-2">Semaine du ...</span>
+          <button id="nextWeekBtn" class="p-2 rounded-lg bg-bg border border-border text-zinc-400 hover:text-white">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-mono">
+          <span class="text-zinc-400">Occupé : <strong id="weekBusyHours" class="text-white">0h</strong></span>
+          <span class="text-zinc-400">Dispo Deep Work : <strong id="weekFreeHours" class="text-emerald-400">0h</strong></span>
+        </div>
+      </div>
+
+      <!-- Bannière Spéciale (Vacances / Examens / Diversité) -->
+      <div id="weekSpecialBanner" class="hidden px-4 py-2.5 rounded-lg border text-xs font-mono flex items-center gap-2"></div>
+
+      <!-- Grille des 7 jours -->
+      <div id="weekGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-3">
+        <!-- Rempli dynamiquement -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 6: COPILOTE IA (RECALIBRAGE ADAPTATIF)                         -->
+    <!-- =================================================================== -->
+    <section id="view-copilot" class="tab-view space-y-6">
+      <div>
+        <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
+          Copilote IA — Recalibrage Adaptatif
+        </h2>
+        <p class="text-xs text-zinc-400 mt-1">Analyse tes données locales (tâches, emploi du temps, fatigue, stage, Stych) et propose des ajustements applicables en 1 clic.</p>
+      </div>
+
+      <!-- Actions Rapides -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button onclick="runCopilot('Analyse ma semaine en cours, mes deadlines proches et ma charge de cours, puis propose un recalibrage réaliste de mes objectifs.')" class="card p-4 text-left hover:bg-surfaceHover transition group">
+          <div class="text-xs font-mono text-indigo-400 mb-1">01 • RECALIBRAGE</div>
+          <div class="text-sm font-medium text-white group-hover:text-indigo-300">Analyser ma semaine & recalibrer</div>
+        </button>
+        <button onclick="runCopilot('Active le mode Sprint Examens / Surcharge : identifie ce que je dois décaler pour protéger mes matières scientifiques, mon sommeil et ma santé.')" class="card p-4 text-left hover:bg-surfaceHover transition group">
+          <div class="text-xs font-mono text-amber-400 mb-1">02 • SURCHARGE</div>
+          <div class="text-sm font-medium text-white group-hover:text-amber-300">Mode Sprint Examens / Surcharge</div>
+        </button>
+        <button onclick="runCopilot('Optimise mes créneaux libres de demain en tenant compte de mes cours, de mes bloqueurs fixes et de mes tâches critiques.')" class="card p-4 text-left hover:bg-surfaceHover transition group">
+          <div class="text-xs font-mono text-emerald-400 mb-1">03 • TACTIQUE</div>
+          <div class="text-sm font-medium text-white group-hover:text-emerald-300">Optimiser mes créneaux de demain</div>
+        </button>
+      </div>
+
+      <!-- Prompt Libre -->
+      <div class="card p-4 flex flex-col sm:flex-row gap-3">
+        <input type="text" id="copilotPromptInput" placeholder="Ex: J'ai un rendu supplémentaire jeudi, comment j'adapte mes tâches ?" class="flex-1 px-3 py-2 rounded-lg bg-bg border border-border text-sm text-white focus:outline-none focus:border-indigo-500" />
+        <button id="sendCopilotBtn" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white flex items-center justify-center gap-2 transition">
+          <i data-lucide="send" class="w-4 h-4"></i> Analyser
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      <div id="copilotLoading" class="hidden card p-8 text-center space-y-3">
+        <div class="inline-block w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-mono text-zinc-400">Analyse du localStorage et calcul des ajustements via Gemini...</p>
+      </div>
+
+      <!-- Résultats IA -->
+      <div id="copilotResult" class="hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-white">Diagnostic & Recommandations</h3>
+          <p id="copilotAnalysisText" class="text-sm text-zinc-300 leading-relaxed"></p>
+          <ul id="copilotRecsList" class="list-disc list-inside text-xs text-zinc-400 space-y-1.5 pt-2"></ul>
+        </div>
+
+        <div class="card p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-white">Ajustements Applicables en 1 Clic</h3>
+          <div id="copilotAdjustmentsList" class="space-y-2.5">
+            <!-- Boutons d'application dynamique -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-white shadow-xl"></div>
+
+  <!-- Custom Confirmation Modal (No alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card p-6 max-w-sm w-full space-y-4">
+      <h3 class="text-base font-semibold text-white">Réinitialiser les données ?</h3>
+      <p class="text-xs text-zinc-400">Toutes tes modifications locales seront remplacées par les données initiales de la V1. Pense à exporter en JSON avant si besoin.</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" class="px-3 py-1.5 rounded-lg border border-border text-xs text-zinc-300 hover:bg-surfaceHover">Annuler</button>
+        <button id="confirmResetBtn" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-medium text-white">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (JAVASCRIPT)                                        -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTES & CONFIGURATION INITIALE
+    // =========================================================================
+    const STORAGE_KEY = 'winter_arc_os_gilles_v1';
+    const ARC_START = '2026-12-06';
+    const ARC_END = '2027-04-01';
+    const STAGE_DEADLINE = '2027-02-01';
+
+    const PILLARS = {
+      academic: { name: 'Académique & Sciences', color: '#6366F1', bg: 'bg-indigo-500/15', text: 'text-indigo-400', border: 'border-indigo-500/30' },
+      career:   { name: 'Carrière, Tech & Permis', color: '#10B981', bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/30' },
+      campus:   { name: 'Engagements & Campus', color: '#F59E0B', bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30' },
+      health:   { name: 'Physique, Basket & Santé', color: '#06B6D4', bg: 'bg-cyan-500/15', text: 'text-cyan-400', border: 'border-cyan-500/30' },
+      culture:  { name: 'Culture, Hobbies & Équilibre', color: '#A855F7', bg: 'bg-purple-500/15', text: 'text-purple-400', border: 'border-purple-500/30' }
+    };
+
+    const HABITS_DEF = [
+      { id: 'nutrition', label: 'Surplus calorique (4 prises alimentaires)', sub: 'Proxy prise de masse (72 → 76 kg)', pillar: 'health' },
+      { id: 'prehab', label: 'Étirements quotidiens + Préhab (Tibias / Genoux / Épaules)', sub: 'Élastiques & tapis', pillar: 'health' },
+      { id: 'workout', label: 'Renfo Poids du Corps / Basket', sub: 'Sans charge lourde jusqu\'en février (tendinites épaules)', pillar: 'health' },
+      { id: 'calcul', label: 'Cahier de Calcul (Maths)', sub: 'Automatismes & vitesse de calcul', pillar: 'academic' },
+      { id: 'hobby', label: 'Anti-Doomscrolling (Hobby sain)', sub: 'Remplacement actif des écrans', pillar: 'culture', hasHobbySelector: true },
+      { id: 'sleep', label: 'Sommeil réparateur (≥ 7h30)', sub: 'Récupération cognitive & physique', pillar: 'health' }
+    ];
+
+    // Données par défaut (Pré-remplies sur mesure pour Gilles)
+    function getDefaultState() {
+      return {
+        settings: {
+          stageWeeklyGoal: 10,
+          deepWorkWeeklyGoal: 15,
+          drivingHours: 0
+        },
+        tasks: [
+          { id: 't1', title: 'Session Travail de Groupe Transition Écologique et Sociale', pillar: 'academic', priority: 'Haute', deadline: '2026-12-06', hours: 2, status: 'todo', notes: '15h-17h en vue du TD noté du 14/12' },
+          { id: 't2', title: 'Préparer Oral d\'Anglais #1', pillar: 'academic', priority: 'Haute', deadline: '2026-12-09', hours: 2, status: 'todo', notes: 'Passage pendant le cours du 09/12 (14h-16h)' },
+          { id: 't3', title: 'POO Java : Cours 1-2 + TD1 (Nombres complexes - Complexe.java & Main.java)', pillar: 'academic', priority: 'Critique', deadline: '2026-12-11', hours: 4, status: 'todo', notes: 'Encapsulation, constructeurs, toString, static vs instance' },
+          { id: 't4', title: 'Réviser TD noté Constat d\'urgence & controverses', pillar: 'academic', priority: 'Haute', deadline: '2026-12-14', hours: 2, status: 'todo', notes: 'Évaluation le 14/12 de 16h15 à 18h15' },
+          { id: 't5', title: 'POO Java : Cours 3-4 + TD2 (Arbres binaires, classes abstraites & BST)', pillar: 'academic', priority: 'Critique', deadline: '2026-12-16', hours: 5, status: 'todo', notes: 'IMPÉRATIF avant le TP1 du 18/12 (8h-12h)' },
+          { id: 't6', title: 'Rattraper Initiation aux matériaux (Coeff 2) pendant vacances Noël', pillar: 'academic', priority: 'Haute', deadline: '2027-01-03', hours: 6, status: 'todo', notes: 'Fiches + exercices avant le DS du 26/01' },
+          { id: 't7', title: 'Réviser DS Analyse concurrentielle & Éco du travail/RH (06/01)', pillar: 'academic', priority: 'Haute', deadline: '2027-01-05', hours: 4, status: 'todo', notes: '2 DS consécutifs le 06/01 après-midi' },
+          { id: 't8', title: 'Préparer Audit Oral Projet Ouvert 1 (Projet Amon Case)', pillar: 'academic', priority: 'Critique', deadline: '2027-01-11', hours: 4, status: 'todo', notes: 'Audit oral le 11/01 (8h-12h)' },
+          { id: 't9', title: 'Préparer Oral d\'Anglais #2', pillar: 'academic', priority: 'Normale', deadline: '2027-01-13', hours: 2, status: 'todo', notes: 'Passage le 13/01 (14h-16h)' },
+          { id: 't10', title: 'Sprint Révisions Partiels S1 (CAO, Anglais, Matériaux, MMC, Proba, POO, Signal)', pillar: 'academic', priority: 'Critique', deadline: '2027-01-24', hours: 20, status: 'todo', notes: 'Semaine de DS du 25 au 29 janvier' },
+          { id: 't11', title: 'Passer l\'examen du Code de la route (Stych → 35+/40)', pillar: 'career', priority: 'Haute', deadline: '2027-01-31', hours: 10, status: 'todo', notes: 'Farmer les Codes Blancs pour sécuriser 5x 35+/40' },
+          { id: 't12', title: 'Sécuriser & signer Stage Data/IA (démarrage 18 mai 2027)', pillar: 'career', priority: 'Critique', deadline: '2027-02-01', hours: 15, status: 'inprogress', notes: 'Prospection ciblée, relances, réseau Alumni' },
+          { id: 't13', title: 'Préparer & animer Table Ronde d\'ouverture Semaine de la Diversité', pillar: 'campus', priority: 'Haute', deadline: '2027-02-01', hours: 5, status: 'todo', notes: 'Semaine banalisée du 01 au 05 février' },
+          { id: 't14', title: 'Transition Phase 2 : Reprise progressive muscu en salle (après renfo épaules)', pillar: 'health', priority: 'Normale', deadline: '2027-02-01', hours: 2, status: 'todo', notes: 'Bascule poids du corps -> charges contrôlées' },
+          { id: 't15', title: 'Démarrage S2 Scientifique (Stats, Optim num, RO, Méca Flux, RDM, Data Science/IA)', pillar: 'academic', priority: 'Normale', deadline: '2027-02-15', hours: 10, status: 'todo', notes: 'Rester à jour dès la rentrée S2' },
+          { id: 't16', title: 'Approfondissement Java hors cours', pillar: 'career', priority: 'Normale', deadline: '2027-02-28', hours: 8, status: 'todo', notes: 'Projets pratiques & bonnes pratiques POO' },
+          { id: 't17', title: 'Suivre formations CNJE sur Kiwi X (Fonctionnement JE)', pillar: 'campus', priority: 'Normale', deadline: '2027-03-01', hours: 6, status: 'todo', notes: 'Monter en compétence pour la JINE' },
+          { id: 't18', title: 'Certification en ligne IA / Data Science', pillar: 'career', priority: 'Normale', deadline: '2027-03-15', hours: 12, status: 'todo', notes: 'Renforcer le profil technique Data/IA' },
+          { id: 't19', title: 'Gérer alternance CA JINE (1 mer/2 dès 09/12) & Réunions Cartel (mer 19h30)', pillar: 'campus', priority: 'Normale', deadline: '2027-03-31', hours: 4, status: 'inprogress', notes: 'Récupérer CR Cartel les semaines de CA JINE' },
+          { id: 't20', title: 'Lire 3 livres d\'ici le 1er avril (reprise lecture active)', pillar: 'culture', priority: 'Basse', deadline: '2027-04-01', hours: 15, status: 'todo', notes: 'Alternative saine au doomscrolling' }
+        ],
+        checkins: {
+          // Exemple initial vierge pour le 6 décembre
+        },
+        stageApps: [
+          { id: 's1', company: 'EMBL-EBI (Lab Jess Ewald)', role: 'Data Science / Bioinfo Intern', location: 'Cambridge / UK', status: 'Refus', date: '2026-11-25', notes: 'Première candidature envoyée, rejetée.' }
+        ],
+        stychScores: [],
+        weightLogs: [
+          { date: '2026-12-06', weight: 72.0 }
+        ],
+        customEvents: [
+          // Planning spécifique Dimanche 06/12/2026
+          { id: 'ev_init_1', date: '2026-12-06', start: '15:00', end: '17:00', title: 'Projet Groupe Transition Éco & Sociale', type: 'academic' },
+          { id: 'ev_init_2', date: '2026-12-06', start: '20:00', end: '22:00', title: 'Deep Work POO Java (Cours 1-2 & TD1)', type: 'academic' },
+          // Emploi du temps S1 IMT Nord Europe (Extrait du .ics)
+          { id: 'ics1', date: '2026-12-07', start: '08:00', end: '10:00', title: 'Initiation aux matériaux CM', type: 'course' },
+          { id: 'ics2', date: '2026-12-07', start: '10:15', end: '12:15', title: 'Théorie du signal CM', type: 'course' },
+          { id: 'ics3', date: '2026-12-07', start: '14:00', end: '16:00', title: 'Éco du travail & RH CM', type: 'course' },
+          { id: 'ics4', date: '2026-12-07', start: '16:15', end: '18:15', title: 'Constat d\'urgence Tutorat', type: 'course' },
+          { id: 'ics5', date: '2026-12-08', start: '08:00', end: '10:00', title: 'Mécanique milieux continus CM', type: 'course' },
+          { id: 'ics6', date: '2026-12-08', start: '10:15', end: '12:15', title: 'Mécanique milieux continus TD', type: 'course' },
+          { id: 'ics7', date: '2026-12-08', start: '14:00', end: '18:00', title: 'Projet Ouvert 1', type: 'course' },
+          { id: 'ics8', date: '2026-12-09', start: '08:00', end: '10:00', title: 'Analyse cycle de vie CM', type: 'course' },
+          { id: 'ics9', date: '2026-12-09', start: '10:15', end: '12:15', title: 'Initiation aux matériaux CM', type: 'course' },
+          { id: 'ics10', date: '2026-12-09', start: '14:00', end: '16:00', title: 'LV1 Anglais + ORAL #1', type: 'exam' },
+          { id: 'ics11', date: '2026-12-09', start: '16:15', end: '18:15', title: 'LV2 Allemand', type: 'course' },
+          { id: 'ics12', date: '2026-12-10', start: '09:00', end: '12:00', title: 'Analyse-Proba Approf. Distributions', type: 'course' },
+          { id: 'ics13', date: '2026-12-11', start: '08:00', end: '10:00', title: 'Analyse-Proba TD', type: 'course' },
+          { id: 'ics14', date: '2026-12-11', start: '10:15', end: '12:15', title: 'CAO Auto-formation', type: 'course' },
+          { id: 'ics15', date: '2026-12-11', start: '14:00', end: '16:00', title: 'ACV Auto-formation', type: 'course' },
+          { id: 'ics16', date: '2026-12-11', start: '16:15', end: '18:15', title: 'Éco du travail TD', type: 'course' },
+          { id: 'ics17', date: '2026-12-14', start: '08:00', end: '10:00', title: 'Théorie du signal TD', type: 'course' },
+          { id: 'ics18', date: '2026-12-14', start: '10:15', end: '12:15', title: 'Initiation aux matériaux CM', type: 'course' },
+          { id: 'ics19', date: '2026-12-14', start: '14:00', end: '16:00', title: 'Analyse-Proba TD', type: 'course' },
+          { id: 'ics20', date: '2026-12-14', start: '16:15', end: '18:15', title: 'ÉVAL TD Constat d\'urgence', type: 'exam' },
+          { id: 'ics21', date: '2026-12-15', start: '08:00', end: '10:00', title: 'MMC CM', type: 'course' },
+          { id: 'ics22', date: '2026-12-15', start: '10:15', end: '12:15', title: 'MMC TD', type: 'course' },
+          { id: 'ics23', date: '2026-12-15', start: '14:00', end: '18:00', title: 'Projet Ouvert 1', type: 'course' },
+          { id: 'ics24', date: '2026-12-16', start: '08:00', end: '10:00', title: 'Initiation aux matériaux CM', type: 'course' },
+          { id: 'ics25', date: '2026-12-16', start: '10:15', end: '12:15', title: 'Process stages 1 TD', type: 'course' },
+          { id: 'ics26', date: '2026-12-16', start: '14:00', end: '16:00', title: 'LV1 Anglais', type: 'course' },
+          { id: 'ics27', date: '2026-12-16', start: '16:15', end: '18:15', title: 'LV2 Allemand', type: 'course' },
+          { id: 'ics28', date: '2026-12-17', start: '09:45', end: '11:45', title: 'Constat d\'urgence Table ronde', type: 'course' },
+          { id: 'ics29', date: '2026-12-18', start: '08:00', end: '12:00', title: 'POO 1 TP S1 (Java)', type: 'exam' },
+          // Janvier 2027
+          { id: 'ics30', date: '2027-01-04', start: '08:00', end: '10:00', title: 'Analyse-Proba TD', type: 'course' },
+          { id: 'ics31', date: '2027-01-04', start: '10:15', end: '12:15', title: 'ACV CM', type: 'course' },
+          { id: 'ics32', date: '2027-01-05', start: '08:00', end: '10:00', title: 'MMC Auto-formation', type: 'course' },
+          { id: 'ics33', date: '2027-01-05', start: '10:15', end: '12:15', title: 'MMC TP1', type: 'course' },
+          { id: 'ics34', date: '2027-01-05', start: '14:00', end: '18:00', title: 'Projet Ouvert 1', type: 'course' },
+          { id: 'ics35', date: '2027-01-06', start: '08:00', end: '10:00', title: 'Théorie du signal TD', type: 'course' },
+          { id: 'ics36', date: '2027-01-06', start: '14:00', end: '15:30', title: 'DS Analyse concurrentielle', type: 'exam' },
+          { id: 'ics37', date: '2027-01-06', start: '16:00', end: '18:00', title: 'DS Éco du travail & RH', type: 'exam' },
+          { id: 'ics38', date: '2027-01-08', start: '08:00', end: '12:00', title: 'CAO Cours', type: 'course' },
+          { id: 'ics39', date: '2027-01-08', start: '14:00', end: '16:00', title: 'Analyse-Proba CM', type: 'course' },
+          { id: 'ics40', date: '2027-01-08', start: '16:15', end: '18:15', title: 'ACV Auto-formation', type: 'course' },
+          { id: 'ics41', date: '2027-01-11', start: '08:00', end: '12:00', title: 'AUDIT Oral Projet Ouvert 1', type: 'exam' },
+          { id: 'ics42', date: '2027-01-11', start: '14:00', end: '18:00', title: 'POO 1 TP2', type: 'course' },
+          { id: 'ics43', date: '2027-01-12', start: '08:00', end: '10:00', title: 'MMC Auto-formation', type: 'course' },
+          { id: 'ics44', date: '2027-01-12', start: '10:15', end: '12:15', title: 'MMC TP2', type: 'course' },
+          { id: 'ics45', date: '2027-01-12', start: '13:30', end: '17:30', title: 'DPEC Carrières', type: 'course' },
+          { id: 'ics46', date: '2027-01-13', start: '08:00', end: '10:00', title: 'Théorie du signal CM', type: 'course' },
+          { id: 'ics47', date: '2027-01-13', start: '10:15', end: '12:15', title: 'Analyse-Proba TD', type: 'course' },
+          { id: 'ics48', date: '2027-01-13', start: '14:00', end: '16:00', title: 'LV1 Anglais + ORAL #2', type: 'exam' },
+          { id: 'ics49', date: '2027-01-14', start: '10:15', end: '12:15', title: 'Analyse-Proba Soutien', type: 'course' },
+          { id: 'ics50', date: '2027-01-15', start: '08:00', end: '10:00', title: 'DPPC TD', type: 'course' },
+          { id: 'ics51', date: '2027-01-15', start: '16:15', end: '18:15', title: 'ACV Auto-formation', type: 'course' },
+          { id: 'ics52', date: '2027-01-18', start: '08:00', end: '10:00', title: 'Analyse-Proba TD', type: 'course' },
+          { id: 'ics53', date: '2027-01-18', start: '10:15', end: '12:15', title: 'Théorie du signal CM', type: 'course' },
+          { id: 'ics54', date: '2027-01-18', start: '13:30', end: '17:45', title: 'ACV TD', type: 'course' },
+          { id: 'ics55', date: '2027-01-19', start: '08:00', end: '10:00', title: 'MMC Auto-formation', type: 'course' },
+          { id: 'ics56', date: '2027-01-19', start: '10:15', end: '12:15', title: 'MMC TP3', type: 'course' },
+          { id: 'ics57', date: '2027-01-19', start: '14:00', end: '18:00', title: 'Projet Ouvert 1', type: 'course' },
+          { id: 'ics58', date: '2027-01-20', start: '08:00', end: '10:00', title: 'Analyse-Proba TD', type: 'course' },
+          { id: 'ics59', date: '2027-01-20', start: '10:15', end: '12:15', title: 'Théorie du signal TD', type: 'course' },
+          { id: 'ics60', date: '2027-01-20', start: '14:00', end: '16:00', title: 'LV1 Anglais', type: 'course' },
+          { id: 'ics61', date: '2027-01-20', start: '16:15', end: '18:15', title: 'LV2 Allemand', type: 'course' },
+          { id: 'ics62', date: '2027-01-22', start: '08:00', end: '12:00', title: 'POO 1 TP3', type: 'course' },
+          // Examens S1
+          { id: 'ex1', date: '2027-01-25', start: '08:00', end: '10:00', title: 'ÉVALUATION CAO', type: 'exam' },
+          { id: 'ex2', date: '2027-01-26', start: '09:00', end: '11:00', title: 'DS LV1 Anglais', type: 'exam' },
+          { id: 'ex3', date: '2027-01-26', start: '14:00', end: '15:30', title: 'DS Initiation aux matériaux', type: 'exam' },
+          { id: 'ex4', date: '2027-01-27', start: '09:00', end: '11:00', title: 'DS Mécanique milieux continus', type: 'exam' },
+          { id: 'ex5', date: '2027-01-28', start: '09:00', end: '11:00', title: 'DS Analyse-Probabilités', type: 'exam' },
+          { id: 'ex6', date: '2027-01-29', start: '09:00', end: '11:00', title: 'DS POO 1 (Java)', type: 'exam' },
+          { id: 'ex7', date: '2027-01-29', start: '14:00', end: '16:00', title: 'DS Théorie du signal', type: 'exam' },
+          // Février 2027
+          { id: 'feb1', date: '2027-02-01', start: '09:00', end: '12:00', title: 'Animation Table Ronde Ouverture (Diversité)', type: 'campus' },
+          { id: 'feb2', date: '2027-02-08', start: '10:15', end: '12:15', title: 'Process stages 2 TD', type: 'course' },
+          { id: 'feb3', date: '2027-02-09', start: '10:15', end: '12:15', title: 'Process stages 2 TD', type: 'course' },
+          { id: 'feb4', date: '2027-02-16', start: '13:30', end: '17:30', title: 'DPEC Carrières', type: 'course' }
+        ]
+      };
+    }
+
+    // État global
+    let state = loadState();
+    let currentCheckinDate = getEffectiveToday();
+    let currentWeekStart = getMondayOfWeek(new Date(currentCheckinDate + 'T12:00:00'));
+    let charts = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { console.error(e); }
+      const def = getDefaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // =========================================================================
+    // 2. UTILITAIRES DATES & PHASES
+    // =========================================================================
+    function getEffectiveToday() {
+      const now = new Date();
+      const iso = now.toISOString().split('T')[0];
+      if (iso < ARC_START) return ARC_START;
+      if (iso > ARC_END) return ARC_END;
+      return iso;
+    }
+
+    function daysBetween(d1, d2) {
+      const a = new Date(d1 + 'T00:00:00');
+      const b = new Date(d2 + 'T00:00:00');
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateFr(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function isVacation(iso) {
+      return (iso >= '2026-12-21' && iso <= '2027-01-03') || (iso >= '2027-03-01' && iso <= '2027-03-07');
+    }
+
+    function getCurrentPhase(iso) {
+      if (iso <= '2026-12-20') return 'Fin S1 & Rattrapage POO';
+      if (iso <= '2027-01-03') return 'Vacances de Noël (Deep Work)';
+      if (iso <= '2027-01-24') return 'Sprint Final S1 & Audit';
+      if (iso <= '2027-01-31') return 'SEMAINE D\'EXAMENS S1';
+      if (iso <= '2027-02-07') return 'Semaine de la Diversité';
+      if (iso >= '2027-03-01' && iso <= '2027-03-07') return 'Vacances d\'Hiver';
+      return 'Semestre 2 — Régime de Croisière';
+    }
+
+    function getMondayOfWeek(dateObj) {
+      const d = new Date(dateObj);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff));
+    }
+
+    function toIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    // =========================================================================
+    // 3. GÉNÉRATEUR D'ÉVÉNEMENTS (RÉCURRENTS + CUSTOM/.ICS)
+    // =========================================================================
+    function getEventsForDate(iso) {
+      const events = state.customEvents.filter(e => e.date === iso).map(e => ({ ...e }));
+      const d = new Date(iso + 'T12:00:00');
+      const dow = d.getDay(); // 0=Dim, 1=Lun, 3=Mer, 4=Jeu
+      const vac = isVacation(iso);
+
+      // Dimanche: Messe (10h00-12h30 bloqué)
+      if (dow === 0) {
+        events.push({
+          id: 'rec_messe_' + iso,
+          date: iso,
+          start: '10:00',
+          end: '12:30',
+          title: vac ? 'Messe (10h30-12h + trajet)' : 'Messe (11h-12h30 + trajet)',
+          type: 'fixed'
+        });
+      }
+
+      // Lundi & Jeudi: Basket Équipe 1 (hors vacances)
+      if (!vac && dow === 1) {
+        events.push({ id: 'rec_bask1_' + iso, date: iso, start: '20:30', end: '22:00', title: 'Basket Équipe 1 (Gayant)', type: 'health' });
+      }
+      if (!vac && dow === 4) {
+        events.push({ id: 'rec_bask2_' + iso, date: iso, start: '13:15', end: '14:30', title: 'Basket Équipe 1 (Gayant)', type: 'health' });
+      }
+
+      // Mercredi 19h30: Alternance CA JINE (dès 09/12, 1 semaine sur 2) & Réunion Cartel
+      if (!vac && dow === 3) {
+        const weeksSinceDec9 = Math.round(daysBetween('2026-12-09', iso) / 7);
+        const isJine = weeksSinceDec9 >= 0 && weeksSinceDec9 % 2 === 0;
+        events.push({
+          id: 'rec_asso_' + iso,
+          date: iso,
+          start: '19:30',
+          end: '21:00',
+          title: isJine ? 'CA JINE (conflit Cartel -> récup CR)' : 'Réunion Cartel',
+          type: 'campus'
+        });
+      }
+
+      return events.sort((a, b) => a.start.localeCompare(b.start));
+    }
+
+    function calcEventHours(ev) {
+      const [sh, sm] = ev.start.split(':').map(Number);
+      const [eh, em] = ev.end.split(':').map(Number);
+      return Math.max(0, (eh + em / 60) - (sh + sm / 60));
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & UI GLOBALE
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById(`view-${tabId}`).classList.add('active');
+      document.querySelector(`.nav-item[data-tab="${tabId}"]`)?.classList.add('active');
+      
+      // Fermer sidebar mobile
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'checkin') renderCheckin();
+      if (tabId === 'tasks') renderTasks();
+      if (tabId === 'pipeline') renderPipeline();
+      if (tabId === 'schedule') renderSchedule();
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+    });
+
+    // Export / Import / Reset
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `winter_arc_os_backup_${getEffectiveToday()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON exportée');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.tasks && parsed.checkins) {
+            state = parsed;
+            saveState();
+            renderDashboard();
+            showToast('Données importées avec succès');
+          } else {
+            showToast('Format JSON invalide');
+          }
+        } catch { showToast('Erreur de lecture du fichier'); }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state = getDefaultState();
+      saveState();
+      document.getElementById('confirmModal').classList.add('hidden');
+      switchTab('dashboard');
+      showToast('Application réinitialisée');
+    });
+
+    // =========================================================================
+    // 5. RENDER: COMMAND CENTER (DASHBOARD & CHARTS)
+    // =========================================================================
+    function renderDashboard() {
+      const today = getEffectiveToday();
+      const dayNum = Math.min(116, Math.max(1, daysBetween(ARC_START, today) + 1));
+      const daysLeft = Math.max(0, daysBetween(today, ARC_END));
+      const pct = Math.round((dayNum / 116) * 100);
+
+      document.getElementById('arcDayCounter').textContent = `Jour ${dayNum}`;
+      document.getElementById('arcDaysLeft').textContent = `${daysLeft} jours restants`;
+      document.getElementById('arcProgressBar').style.width = `${pct}%`;
+      document.getElementById('phaseBadge').textContent = getCurrentPhase(today);
+
+      // KPI 1: Consistance Globale
+      const checkinKeys = Object.keys(state.checkins);
+      let totalChecks = 0, totalPossible = checkinKeys.length * HABITS_DEF.length;
+      checkinKeys.forEach(k => {
+        const h = state.checkins[k].habits || {};
+        HABITS_DEF.forEach(def => { if (h[def.id]) totalChecks++; });
+      });
+      const consistency = totalPossible > 0 ? Math.round((totalChecks / totalPossible) * 100) : 0;
+      document.getElementById('kpiConsistency').textContent = `${consistency}%`;
+
+      // KPI 2: Stage
+      const stageDays = daysBetween(today, STAGE_DEADLINE);
+      const activeApps = state.stageApps.filter(a => a.status !== 'Refus').length;
+      document.getElementById('kpiStageDays').textContent = stageDays >= 0 ? `J-${stageDays}` : 'Échu';
+      document.getElementById('kpiStageSub').textContent = `Cible : 01/02/2027 • ${activeApps} en cours`;
+
+      // KPI 3: Stych
+      const last5 = state.stychScores.slice(-5);
+      if (last5.length > 0) {
+        const avg = (last5.reduce((acc, s) => acc + s.score, 0) / last5.length).toFixed(1);
+        document.getElementById('kpiStychAvg').textContent = `${avg} / 40`;
+      } else {
+        document.getElementById('kpiStychAvg').textContent = '-- / 40';
+      }
+
+      // KPI 4: Poids & Phase Physique
+      const latestWeight = state.weightLogs.length > 0 ? state.weightLogs[state.weightLogs.length - 1].weight : 72.0;
+      document.getElementById('kpiWeight').innerHTML = `${latestWeight.toFixed(1)} <span class="text-sm text-zinc-500">/ 76 kg</span>`;
+      document.getElementById('kpiPhysPhase').textContent = today < '2027-02-01'
+        ? 'Phase 1 : Poids du corps & élastiques'
+        : 'Phase 2 : Transition salle de muscu';
+
+      // Planning du Jour
+      document.getElementById('todayScheduleDate').textContent = formatDateFr(today);
+      const todayEvents = getEventsForDate(today);
+      const schedEl = document.getElementById('todayScheduleList');
+      if (todayEvents.length === 0) {
+        schedEl.innerHTML = `<p class="text-xs text-zinc-500 italic">Aucun créneau fixe aujourd'hui. Journée libre pour le Deep Work !</p>`;
+      } else {
+        schedEl.innerHTML = todayEvents.map(ev => {
+          const badgeColor = ev.type === 'exam' ? 'border-red-500/40 bg-red-500/10 text-red-400'
+            : ev.type === 'health' ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-400'
+            : ev.type === 'campus' ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+            : ev.type === 'fixed' ? 'border-zinc-600 bg-zinc-800/50 text-zinc-300'
+            : 'border-indigo-500/40 bg-indigo-500/10 text-indigo-300';
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-lg border ${badgeColor}">
+              <span class="text-xs font-medium">${ev.title}</span>
+              <span class="font-mono text-[11px] opacity-80">${ev.start} - ${ev.end}</span>
+            </div>`;
+        }).join('');
+      }
+
+      // Prochaines Deadlines Critiques
+      const upcoming = state.tasks
+        .filter(t => t.status !== 'done')
+        .sort((a, b) => a.deadline.localeCompare(b.deadline))
+        .slice(0, 5);
+      const dlEl = document.getElementById('upcomingDeadlinesList');
+      dlEl.innerHTML = upcoming.map(t => {
+        const p = PILLARS[t.pillar];
+        const dLeft = daysBetween(today, t.deadline);
+        const urgClass = dLeft <= 3 ? 'text-red-400' : dLeft <= 7 ? 'text-amber-400' : 'text-zinc-400';
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-bg border border-border">
+            <div class="min-w-0 pr-3">
+              <div class="text-xs font-medium text-white truncate">${t.title}</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] px-1.5 py-0.5 rounded ${p.bg} ${p.text}">${p.name}</span>
+                <span class="text-[10px] font-mono text-zinc-500">${t.hours}h est.</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-mono ${urgClass}">${dLeft >= 0 ? 'J-' + dLeft : 'Retard'}</div>
+              <div class="text-[10px] font-mono text-zinc-500">${formatDateFr(t.deadline)}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      Chart.defaults.color = '#A1A1AA';
+      Chart.defaults.borderColor = '#27272A';
+      Chart.defaults.font.family = 'JetBrains Mono';
+
+      // Destroy existing charts
+      Object.values(charts).forEach(c => c && c.destroy());
+
+      // 1. Pillars Progress Bar Chart
+      const pKeys = Object.keys(PILLARS);
+      const pData = pKeys.map(k => {
+        const all = state.tasks.filter(t => t.pillar === k);
+        if (all.length === 0) return 0;
+        const done = all.filter(t => t.status === 'done').length;
+        return Math.round((done / all.length) * 100);
+      });
+      charts.pillars = new Chart(document.getElementById('pillarsChart'), {
+        type: 'bar',
+        data: {
+          labels: pKeys.map(k => PILLARS[k].name.split(' ')[0]),
+          datasets: [{
+            label: '% Terminé',
+            data: pData,
+            backgroundColor: pKeys.map(k => PILLARS[k].color),
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+      });
+
+      // 2. Sleep & Deep Work (Last 14 days)
+      const last14 = [];
+      const baseDate = new Date(getEffectiveToday() + 'T12:00:00');
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(baseDate);
+        d.setDate(d.getDate() - i);
+        last14.push(toIsoDate(d));
+      }
+      charts.sleep = new Chart(document.getElementById('sleepDeepWorkChart'), {
+        type: 'line',
+        data: {
+          labels: last14.map(d => d.slice(5)),
+          datasets: [
+            { label: 'Sommeil (h)', data: last14.map(d => state.checkins[d]?.sleep || null), borderColor: '#06B6D4', tension: 0.3, spanGaps: true },
+            { label: 'Deep Work (h)', data: last14.map(d => state.checkins[d]?.deepWork || null), borderColor: '#6366F1', tension: 0.3, spanGaps: true }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+
+      // 3. Stych Scores
+      const stychData = state.stychScores.length > 0 ? state.stychScores : [{ date: 'Départ', score: 0 }];
+      charts.stych = new Chart(document.getElementById('stychChart'), {
+        type: 'line',
+        data: {
+          labels: stychData.map(s => s.date.slice(5) || s.date),
+          datasets: [
+            { label: 'Score /40', data: stychData.map(s => s.score), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, tension: 0.2 },
+            { label: 'Cible (35)', data: stychData.map(() => 35), borderColor: '#10B981', borderDash: [5, 5], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 40 } } }
+      });
+
+      // 4. Weight Chart
+      charts.weight = new Chart(document.getElementById('weightChart'), {
+        type: 'line',
+        data: {
+          labels: state.weightLogs.map(w => w.date.slice(5)),
+          datasets: [
+            { label: 'Poids (kg)', data: state.weightLogs.map(w => w.weight), borderColor: '#06B6D4', tension: 0.2 },
+            { label: 'Cible (76 kg)', data: state.weightLogs.map(() => 76), borderColor: '#A855F7', borderDash: [5, 5], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 70, max: 78 } } }
+      });
+    }
+
+    // =========================================================================
+    // 6. RENDER: CHECK-IN QUOTIDIEN
+    // =========================================================================
+    function calcStreak(habitId) {
+      let streak = 0;
+      let d = new Date(currentCheckinDate + 'T12:00:00');
+      while (true) {
+        const iso = toIsoDate(d);
+        if (state.checkins[iso]?.habits?.[habitId]) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function renderCheckin() {
+      document.getElementById('checkinDateInput').value = currentCheckinDate;
+      const entry = state.checkins[currentCheckinDate] || { habits: {}, hobbyType: 'Lecture', sleep: '', deepWork: '', energy: 3, weight: '', note: '' };
+
+      // Render Habits
+      let doneCount = 0;
+      const listEl = document.getElementById('habitsList');
+      listEl.innerHTML = HABITS_DEF.map(h => {
+        const checked = !!entry.habits[h.id];
+        if (checked) doneCount++;
+        const streak = calcStreak(h.id);
+        return `
+          <div class="p-3.5 rounded-lg bg-bg border ${checked ? 'border-indigo-500/50 bg-indigo-500/5' : 'border-border'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+            <label class="flex items-start gap-3 cursor-pointer flex-1">
+              <input type="checkbox" data-habit="${h.id}" ${checked ? 'checked' : ''} class="habit-checkbox mt-1 w-4 h-4 rounded accent-indigo-500 cursor-pointer" />
+              <div>
+                <div class="text-sm font-medium ${checked ? 'text-white' : 'text-zinc-300'}">${h.label}</div>
+                <div class="text-xs text-zinc-500">${h.sub}</div>
+              </div>
+            </label>
+            <div class="flex items-center gap-3 pl-7 sm:pl-0">
+              ${h.hasHobbySelector ? `
+                <select id="hobbyTypeSelect" class="px-2 py-1 rounded bg-surface border border-border text-xs text-purple-300">
+                  ${['Lecture', 'Piano', 'Montage DaVinci', 'Retouche Photo'].map(opt => `<option value="${opt}" ${entry.hobbyType === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+              ` : ''}
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-zinc-400">🔥 ${streak}j</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('dailyScoreBadge').textContent = `${doneCount} / ${HABITS_DEF.length}`;
+
+      // Bind checkboxes
+      document.querySelectorAll('.habit-checkbox').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (!state.checkins[currentCheckinDate]) state.checkins[currentCheckinDate] = { habits: {} };
+          state.checkins[currentCheckinDate].habits[cb.dataset.habit] = cb.checked;
+          saveState();
+          renderCheckin();
+        });
+      });
+
+      const hobbySel = document.getElementById('hobbyTypeSelect');
+      if (hobbySel) {
+        hobbySel.addEventListener('change', () => {
+          if (!state.checkins[currentCheckinDate]) state.checkins[currentCheckinDate] = { habits: {} };
+          state.checkins[currentCheckinDate].hobbyType = hobbySel.value;
+          saveState();
+        });
+      }
+
+      // Quantitative inputs
+      document.getElementById('logSleep').value = entry.sleep || '';
+      document.getElementById('logDeepWork').value = entry.deepWork || '';
+      document.getElementById('logWeight').value = entry.weight || '';
+      document.getElementById('logNote').value = entry.note || '';
+
+      // Energy buttons
+      const energyEl = document.getElementById('energySelector');
+      energyEl.innerHTML = [1, 2, 3, 4, 5].map(val => `
+        <button type="button" data-energy="${val}" class="energy-btn flex-1 py-1.5 rounded-lg border text-xs font-mono transition ${entry.energy === val ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-bg border-border text-zinc-400 hover:text-white'}">${val}</button>
+      `).join('');
+
+      document.querySelectorAll('.energy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.checkins[currentCheckinDate]) state.checkins[currentCheckinDate] = { habits: {} };
+          state.checkins[currentCheckinDate].energy = Number(btn.dataset.energy);
+          saveState();
+          renderCheckin();
+        });
+      });
+    }
+
+    document.getElementById('checkinDateInput').addEventListener('change', (e) => {
+      currentCheckinDate = e.target.value;
+      renderCheckin();
+    });
+    document.getElementById('prevDayBtn').addEventListener('click', () => {
+      const d = new Date(currentCheckinDate + 'T12:00:00');
+      d.setDate(d.getDate() - 1);
+      currentCheckinDate = toIsoDate(d);
+      renderCheckin();
+    });
+    document.getElementById('nextDayBtn').addEventListener('click', () => {
+      const d = new Date(currentCheckinDate + 'T12:00:00');
+      d.setDate(d.getDate() + 1);
+      currentCheckinDate = toIsoDate(d);
+      renderCheckin();
+    });
+
+    document.getElementById('saveCheckinBtn').addEventListener('click', () => {
+      if (!state.checkins[currentCheckinDate]) state.checkins[currentCheckinDate] = { habits: {} };
+      const c = state.checkins[currentCheckinDate];
+      c.sleep = parseFloat(document.getElementById('logSleep').value) || 0;
+      c.deepWork = parseFloat(document.getElementById('logDeepWork').value) || 0;
+      const w = parseFloat(document.getElementById('logWeight').value);
+      c.weight = isNaN(w) ? '' : w;
+      c.note = document.getElementById('logNote').value.trim();
+
+      if (!isNaN(w)) {
+        const idx = state.weightLogs.findIndex(x => x.date === currentCheckinDate);
+        if (idx >= 0) state.weightLogs[idx].weight = w;
+        else state.weightLogs.push({ date: currentCheckinDate, weight: w });
+        state.weightLogs.sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      saveState();
+      showToast('Check-in enregistré !');
+    });
+
+    // =========================================================================
+    // 7. RENDER: TÂCHES & ROADMAP
+    // =========================================================================
+    document.getElementById('toggleAddTaskBtn').addEventListener('click', () => {
+      document.getElementById('addTaskForm').classList.toggle('hidden');
+    });
+    document.getElementById('cancelTaskBtn').addEventListener('click', () => {
+      document.getElementById('addTaskForm').classList.add('hidden');
+    });
+
+    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.tasks.push({
+        id: 't_' + Date.now(),
+        title: document.getElementById('taskTitle').value.trim(),
+        pillar: document.getElementById('taskPillar').value,
+        priority: document.getElementById('taskPriority').value,
+        deadline: document.getElementById('taskDeadline').value,
+        hours: parseFloat(document.getElementById('taskHours').value) || 1,
+        notes: document.getElementById('taskNotes').value.trim(),
+        status: 'todo'
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('addTaskForm').classList.add('hidden');
+      renderTasks();
+      showToast('Tâche ajoutée');
+    });
+
+    ['taskSearch', 'filterPillar', 'filterStatus', 'filterPriority'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTasks);
+    });
+
+    function renderTasks() {
+      const q = document.getElementById('taskSearch').value.toLowerCase();
+      const fp = document.getElementById('filterPillar').value;
+      const fs = document.getElementById('filterStatus').value;
+      const fpr = document.getElementById('filterPriority').value;
+
+      const filtered = state.tasks
+        .filter(t => (fp === 'all' || t.pillar === fp))
+        .filter(t => (fs === 'all' || t.status === fs))
+        .filter(t => (fpr === 'all' || t.priority === fpr))
+        .filter(t => t.title.toLowerCase().includes(q) || (t.notes || '').toLowerCase().includes(q))
+        .sort((a, b) => (a.status === 'done') - (b.status === 'done') || a.deadline.localeCompare(b.deadline));
+
+      const container = document.getElementById('tasksContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card p-6 text-center text-xs text-zinc-500">Aucune tâche trouvée.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const p = PILLARS[t.pillar];
+        const prioBadge = t.priority === 'Critique' ? 'text-red-400 bg-red-500/10 border-red-500/30'
+          : t.priority === 'Haute' ? 'text-amber-400 bg-amber-500/10 border-amber-500/30'
+          : 'text-zinc-400 bg-zinc-800 border-zinc-700';
+
+        return `
+          <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${t.status === 'done' ? 'opacity-50' : ''}">
+            <div class="flex items-start gap-3 min-w-0">
+              <button onclick="cycleTaskStatus('${t.id}')" class="mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition ${t.status === 'done' ? 'bg-emerald-500 border-emerald-500 text-black' : t.status === 'inprogress' ? 'border-amber-400 text-amber-400' : 'border-zinc-600 hover:border-white'}">
+                ${t.status === 'done' ? '✓' : t.status === 'inprogress' ? '•' : ''}
+              </button>
+              <div class="min-w-0">
+                <div class="text-sm font-medium text-white ${t.status === 'done' ? 'line-through' : ''}">${t.title}</div>
+                ${t.notes ? `<div class="text-xs text-zinc-400 mt-0.5">${t.notes}</div>` : ''}
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <span class="text-[10px] px-2 py-0.5 rounded ${p.bg} ${p.text}">${p.name}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded border ${prioBadge}">${t.priority}</span>
+                  <span class="text-[10px] font-mono text-zinc-400">📅 ${formatDateFr(t.deadline)}</span>
+                  <span class="text-[10px] font-mono text-zinc-500">⏱ ${t.hours}h</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="deleteTask('${t.id}')" class="self-end sm:self-center p-1.5 text-zinc-500 hover:text-red-400 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    window.cycleTaskStatus = function(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === 'todo' ? 'inprogress' : t.status === 'inprogress' ? 'done' : 'todo';
+      saveState();
+      renderTasks();
+    };
+
+    window.deleteTask = function(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+      showToast('Tâche supprimée');
+    };
+
+    // =========================================================================
+    // 8. RENDER: PIPELINE STAGE & CODE STYCH
+    // =========================================================================
+    document.getElementById('toggleAddStageBtn').addEventListener('click', () => {
+      document.getElementById('addStageForm').classList.toggle('hidden');
+    });
+
+    document.getElementById('addStageForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.stageApps.unshift({
+        id: 's_' + Date.now(),
+        company: document.getElementById('stageCompany').value.trim(),
+        role: document.getElementById('stageRole').value.trim(),
+        location: document.getElementById('stageLocation').value.trim() || 'France / Europe',
+        status: document.getElementById('stageStatus').value,
+        date: getEffectiveToday(),
+        notes: ''
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('addStageForm').classList.add('hidden');
+      renderPipeline();
+      showToast('Candidature ajoutée');
+    });
+
+    document.getElementById('addStychForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const score = parseInt(document.getElementById('stychScore').value, 10);
+      state.stychScores.push({
+        id: 'st_' + Date.now(),
+        score,
+        date: document.getElementById('stychDate').value,
+        theme: document.getElementById('stychTheme').value.trim() || 'Général'
+      });
+      state.stychScores.sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+      e.target.reset();
+      document.getElementById('stychDate').value = getEffectiveToday();
+      renderPipeline();
+      showToast('Score Code Blanc enregistré');
+    });
+
+    document.getElementById('incDrivingBtn').addEventListener('click', () => {
+      state.settings.drivingHours = Math.min(40, (state.settings.drivingHours || 0) + 1);
+      saveState();
+      renderPipeline();
+    });
+    document.getElementById('decDrivingBtn').addEventListener('click', () => {
+      state.settings.drivingHours = Math.max(0, (state.settings.drivingHours || 0) - 1);
+      saveState();
+      renderPipeline();
+    });
+
+    function renderPipeline() {
+      document.getElementById('stychDate').value = getEffectiveToday();
+      // Weekly stage counter
+      const sentCount = state.stageApps.filter(a => a.status !== 'À contacter').length;
+      document.getElementById('stageWeeklyProgress').textContent = `${sentCount} / ${state.settings.stageWeeklyGoal}`;
+
+      const statuses = ['À contacter', 'Envoyé', 'Relancé', 'Entretien', 'Offre', 'Refus'];
+      document.getElementById('stageList').innerHTML = state.stageApps.map(app => {
+        const sColor = app.status === 'Offre' ? 'text-emerald-400 border-emerald-500/40'
+          : app.status === 'Entretien' ? 'text-indigo-400 border-indigo-500/40'
+          : app.status === 'Refus' ? 'text-red-400 border-red-500/30 opacity-60'
+          : 'text-zinc-300 border-border';
+        return `
+          <div class="card p-4 space-y-2.5 ${sColor}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold text-white">${app.company}</div>
+                <div class="text-xs text-zinc-400">${app.role} • ${app.location}</div>
+              </div>
+              <button onclick="deleteStageApp('${app.id}')" class="text-zinc-500 hover:text-red-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[10px] font-mono text-zinc-500">${formatDateFr(app.date)}</span>
+              <select onchange="updateStageStatus('${app.id}', this.value)" class="px-2 py-1 rounded bg-bg border border-border text-xs text-white">
+                ${statuses.map(st => `<option value="${st}" ${app.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Stych History
+      const last5 = state.stychScores.slice(-5);
+      const isReady = last5.length === 5 && last5.every(s => s.score >= 35);
+      document.getElementById('stychReadyBadge').classList.toggle('hidden', !isReady);
+
+      const stychList = document.getElementById('stychHistoryList');
+      if (state.stychScores.length === 0) {
+        stychList.innerHTML = `<p class="text-xs text-zinc-500 italic">Aucun Code Blanc enregistré. Lance ta première série sur Stych !</p>`;
+      } else {
+        stychList.innerHTML = [...state.stychScores].reverse().map(s => `
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-bg border border-border">
+            <div>
+              <div class="text-xs font-medium text-white">${s.theme}</div>
+              <div class="text-[10px] font-mono text-zinc-500">${formatDateFr(s.date)}</div>
+            </div>
+            <span class="font-mono text-sm font-semibold ${s.score >= 35 ? 'text-emerald-400' : 'text-amber-400'}">${s.score}/40</span>
+          </div>`).join('');
+      }
+
+      // Driving Hours
+      const dh = state.settings.drivingHours || 0;
+      document.getElementById('drivingHoursDisplay').textContent = dh;
+      document.getElementById('drivingHoursBar').style.width = `${Math.min(100, (dh / 20) * 100)}%`;
+      lucide.createIcons();
+    }
+
+    window.updateStageStatus = function(id, status) {
+      const app = state.stageApps.find(a => a.id === id);
+      if (app) { app.status = status; saveState(); renderPipeline(); }
+    };
+    window.deleteStageApp = function(id) {
+      state.stageApps = state.stageApps.filter(a => a.id !== id);
+      saveState();
+      renderPipeline();
+    };
+
+    // =========================================================================
+    // 9. RENDER: EMPLOI DU TEMPS & IMPORT .ICS
+    // =========================================================================
+    document.getElementById('toggleAddEventBtn').addEventListener('click', () => {
+      document.getElementById('addEventForm').classList.toggle('hidden');
+    });
+
+    document.getElementById('addEventForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.customEvents.push({
+        id: 'ev_' + Date.now(),
+        title: document.getElementById('evTitle').value.trim(),
+        date: document.getElementById('evDate').value,
+        start: document.getElementById('evStart').value,
+        end: document.getElementById('evEnd').value,
+        type: 'course'
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('addEventForm').classList.add('hidden');
+      renderSchedule();
+      showToast('Créneau ajouté');
+    });
+
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+      currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+      renderSchedule();
+    });
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+      currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+      renderSchedule();
+    });
+
+    // Parseur .ics natif côté client
+    document.getElementById('importIcsInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target.result;
+        const blocks = text.split('BEGIN:VEVENT');
+        let added = 0;
+        for (let i = 1; i < blocks.length; i++) {
+          const b = blocks[i];
+          const sumMatch = b.match(/SUMMARY:(.*)/);
+          const startMatch = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
+          const endMatch = b.match(/DTEND[^:]*:(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
+          if (sumMatch && startMatch && endMatch) {
+            const date = `${startMatch[1]}-${startMatch[2]}-${startMatch[3]}`;
+            if (date >= ARC_START && date <= ARC_END) {
+              const title = sumMatch[1].split(' - ')[0].trim();
+              const start = `${startMatch[4]}:${startMatch[5]}`;
+              const end = `${endMatch[4]}:${endMatch[5]}`;
+              const exists = state.customEvents.some(x => x.date === date && x.start === start && x.title === title);
+              if (!exists && !title.includes('VACANCES') && !title.includes('Basketball')) {
+                state.customEvents.push({
+                  id: 'ics_imp_' + Date.now() + '_' + i,
+                  date, start, end, title,
+                  type: title.toLowerCase().includes('devoir') || title.toLowerCase().includes('exam') ? 'exam' : 'course'
+                });
+                added++;
+              }
+            }
+          }
+        }
+        saveState();
+        renderSchedule();
+        showToast(`${added} nouveaux créneaux .ics importés`);
+      };
+      reader.readAsText(file);
+    });
+
+    function renderSchedule() {
+      const daysFr = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+      const endOfWeek = new Date(currentWeekStart);
+      endOfWeek.setDate(endOfWeek.getDate() + 6);
+
+      document.getElementById('weekRangeLabel').textContent = `${formatDateFr(toIsoDate(currentWeekStart))} → ${formatDateFr(toIsoDate(endOfWeek))}`;
+
+      const startIso = toIsoDate(currentWeekStart);
+      const banner = document.getElementById('weekSpecialBanner');
+      if (startIso === '2026-12-21' || startIso === '2026-12-28') {
+        banner.className = 'px-4 py-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-mono flex items-center gap-2';
+        banner.textContent = '🎄 VACANCES DE NOËL — Zéro cours. Focus rattrapage Matériaux, Stage Data/IA, Stych et repos social.';
+      } else if (startIso === '2027-01-25') {
+        banner.className = 'px-4 py-2.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-mono flex items-center gap-2';
+        banner.textContent = '🔥 SEMAINE D\'EXAMENS S1 — Priorité absolue DS & Sommeil.';
+      } else if (startIso === '2027-02-01') {
+        banner.className = 'px-4 py-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-mono flex items-center gap-2';
+        banner.textContent = '🌍 SEMAINE DE LA DIVERSITÉ (Banalisée) — Animation Table Ronde d\'ouverture + Transition Muscu Phase 2.';
+      } else if (startIso === '2027-03-01') {
+        banner.className = 'px-4 py-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-mono flex items-center gap-2';
+        banner.textContent = '❄️ VACANCES D\'HIVER — Semaine de respiration, conduite et projets perso.';
+      } else {
+        banner.className = 'hidden';
+      }
+
+      let totalBusy = 0;
+      const grid = document.getElementById('weekGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(currentWeekStart);
+        d.setDate(d.getDate() + i);
+        const iso = toIsoDate(d);
+        const evs = getEventsForDate(iso);
+        evs.forEach(e => totalBusy += calcEventHours(e));
+        const isToday = iso === getEffectiveToday();
+
+        grid.innerHTML += `
+          <div class="card p-3 flex flex-col min-h-[180px] ${isToday ? 'border-indigo-500/60' : ''}">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-border">
+              <span class="text-xs font-semibold ${isToday ? 'text-indigo-400' : 'text-white'}">${daysFr[i]}</span>
+              <span class="text-[10px] font-mono text-zinc-500">${iso.slice(5)}</span>
+            </div>
+            <div class="space-y-1.5 flex-1">
+              ${evs.length === 0 ? '<div class="text-[10px] text-zinc-600 italic">Libre</div>' : evs.map(ev => {
+                const c = ev.type === 'exam' ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                  : ev.type === 'health' ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                  : ev.type === 'campus' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                  : ev.type === 'fixed' ? 'bg-zinc-800 text-zinc-300 border-zinc-700'
+                  : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+                return `
+                  <div class="p-1.5 rounded border text-[10px] leading-tight ${c}">
+                    <div class="font-mono opacity-80">${ev.start}-${ev.end}</div>
+                    <div class="font-medium mt-0.5">${ev.title}</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      // Base de 70h éveillées utiles par semaine (10h/j)
+      const freeHours = Math.max(0, Math.round(70 - totalBusy));
+      document.getElementById('weekBusyHours').textContent = `${totalBusy.toFixed(1)}h`;
+      document.getElementById('weekFreeHours').textContent = `${freeHours}h`;
+    }
+
+    // =========================================================================
+    // 10. COPILOTE IA NATIF (GEMINI API + ADJUSTMENTS 1-CLIC)
+    // =========================================================================
+    document.getElementById('sendCopilotBtn').addEventListener('click', () => {
+      const prompt = document.getElementById('copilotPromptInput').value.trim();
+      if (prompt) runCopilot(prompt);
+    });
+
+    async function fetchWithBackoff(url, options, retries = 4, delay = 1000) {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return await res.json();
+          if (res.status !== 429 && res.status < 500) throw new Error(`HTTP ${res.status}`);
+        } catch (err) {
+          if (i === retries - 1) throw err;
+        }
+        await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+      }
+    }
+
+    window.runCopilot = async function(userQuery) {
+      const loading = document.getElementById('copilotLoading');
+      const resultBox = document.getElementById('copilotResult');
+      loading.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+
+      const today = getEffectiveToday();
+      const pendingTasks = state.tasks.filter(t => t.status !== 'done').slice(0, 12);
+      const contextSummary = {
+        date: today,
+        phase: getCurrentPhase(today),
+        settings: state.settings,
+        pendingTasks: pendingTasks.map(t => ({ id: t.id, title: t.title, pillar: t.pillar, priority: t.priority, deadline: t.deadline, hours: t.hours })),
+        stageActiveCount: state.stageApps.filter(a => a.status !== 'Refus').length,
+        stychLastScores: state.stychScores.slice(-5).map(s => s.score),
+        recentCheckins: Object.entries(state.checkins).slice(-5)
+      };
+
+      const systemPrompt = `Tu es le Copilote IA de Gilles BAYALA (étudiant ingénieur FISE CI1 à l'IMT Nord Europe) dans son application WINTER ARC OS (06/12/2026 au 01/04/2027).
+Règles strictes :
+- Protège toujours le sommeil (>= 7h30), le protocole santé (tibias/genoux/épaules, poids du corps uniquement jusqu'au 01/02), et les matières scientifiques critiques (POO avant TP1 du 18/12, DS du 25-29/01).
+- En cas de surcharge, propose de décaler les tâches non urgentes (lecture, Kiwi X, certifs) ou d'ajuster l'objectif hebdo de Deep Work / Stage.
+- Réponds en français, de manière concise, directe et orientée action.
+- Propose 2 à 3 ajustements concrets applicables en 1 clic dans le champ "adjustments" en utilisant uniquement les types : "RESCHEDULE_TASK" (avec taskId et newDeadline YYYY-MM-DD), "ADD_TASK" (avec title, pillar parmi academic/career/campus/health/culture, priority, deadline, hours), ou "UPDATE_GOAL" (avec stageWeeklyGoal ou deepWorkWeeklyGoal).`;
+
+      const apiKey = ""; // Fourni automatiquement au runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{
+          parts: [{ text: `Contexte actuel JSON:\n${JSON.stringify(contextSummary)}\n\nDemande utilisateur: ${userQuery}` }]
+        }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              analysis: { type: "STRING" },
+              recommendations: { type: "ARRAY", items: { type: "STRING" } },
+              adjustments: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    type: { type: "STRING" },
+                    label: { type: "STRING" },
+                    description: { type: "STRING" },
+                    taskId: { type: "STRING" },
+                    newDeadline: { type: "STRING" },
+                    title: { type: "STRING" },
+                    pillar: { type: "STRING" },
+                    priority: { type: "STRING" },
+                    deadline: { type: "STRING" },
+                    hours: { type: "NUMBER" },
+                    stageWeeklyGoal: { type: "NUMBER" },
+                    deepWorkWeeklyGoal: { type: "NUMBER" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      };
+
+      try {
+        const res = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const data = JSON.parse(rawText);
+
+        document.getElementById('copilotAnalysisText').textContent = data.analysis || 'Analyse terminée.';
+        document.getElementById('copilotRecsList').innerHTML = (data.recommendations || []).map(r => `<li>${r}</li>`).join('');
+
+        const adjList = document.getElementById('copilotAdjustmentsList');
+        window._lastAdjustments = data.adjustments || [];
+        if (window._lastAdjustments.length === 0) {
+          adjList.innerHTML = `<p class="text-xs text-zinc-500">Aucun ajustement automatique nécessaire.</p>`;
+        } else {
+          adjList.innerHTML = window._lastAdjustments.map((adj, idx) => `
+            <div class="p-3.5 rounded-lg bg-bg border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-white">${adj.label}</div>
+                <div class="text-xs text-zinc-400 mt-0.5">${adj.description}</div>
+              </div>
+              <button onclick="applyAdjustment(${idx}, this)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white shrink-0 transition">
+                Appliquer
+              </button>
+            </div>`).join('');
+        }
+
+        loading.classList.add('hidden');
+        resultBox.classList.remove('hidden');
+      } catch (err) {
+        loading.classList.add('hidden');
+        showToast('Erreur de connexion au Copilote IA');
+      }
+    };
+
+    window.applyAdjustment = function(idx, btnEl) {
+      const adj = window._lastAdjustments?.[idx];
+      if (!adj) return;
+
+      if (adj.type === 'RESCHEDULE_TASK' && adj.taskId && adj.newDeadline) {
+        const t = state.tasks.find(x => x.id === adj.taskId);
+        if (t) t.deadline = adj.newDeadline;
+      } else if (adj.type === 'ADD_TASK' && adj.title) {
+        state.tasks.push({
+          id: 'ai_' + Date.now(),
+          title: adj.title,
+          pillar: PILLARS[adj.pillar] ? adj.pillar : 'academic',
+          priority: adj.priority || 'Haute',
+          deadline: adj.deadline || getEffectiveToday(),
+          hours: adj.hours || 2,
+          status: 'todo',
+          notes: 'Ajouté par Copilote IA'
+        });
+      } else if (adj.type === 'UPDATE_GOAL') {
+        if (adj.stageWeeklyGoal) state.settings.stageWeeklyGoal = adj.stageWeeklyGoal;
+        if (adj.deepWorkWeeklyGoal) state.settings.deepWorkWeeklyGoal = adj.deepWorkWeeklyGoal;
+      }
+
+      saveState();
+      btnEl.textContent = '✓ Appliqué';
+      btnEl.disabled = true;
+      btnEl.classList.replace('bg-indigo-600', 'bg-emerald-600');
+      showToast('Ajustement appliqué au localStorage');
+    };
+
+    // =========================================================================
+    // 11. INITIALISATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
